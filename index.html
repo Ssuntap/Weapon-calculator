@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weapon Calculator</title>
+  <!-- Tailwind CSS for responsive utility layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070a11;
+      --panel: rgba(15, 22, 36, 0.86);
+      --card: rgba(22, 31, 50, 0.92);
+      --border: rgba(99, 130, 195, 0.24);
+      --text: #eef3fc;
+      --muted: #8fa0be;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(59, 130, 246, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 10%, rgba(168, 85, 247, 0.15), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .glass-panel {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+    }
+
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .title-gradient {
+      background: linear-gradient(90deg, #60a5fa, #c084fc, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .boss-highlight {
+      background: linear-gradient(145deg, rgba(45, 32, 16, 0.92), rgba(20, 24, 38, 0.95));
+      border: 1px solid rgba(245, 158, 11, 0.58);
+      box-shadow: 0 0 26px rgba(245, 158, 11, 0.16);
+    }
+
+    .mobs-highlight {
+      background: linear-gradient(145deg, rgba(22, 34, 58, 0.92), rgba(16, 22, 36, 0.95));
+      border: 1px solid rgba(59, 130, 246, 0.42);
+    }
+
+    .raid-highlight {
+      background: linear-gradient(145deg, rgba(46, 22, 72, 0.72), rgba(18, 24, 40, 0.95));
+      border: 1px solid rgba(168, 85, 247, 0.46);
+    }
+
+    .acc-chevron {
+      transition: transform 0.2s ease;
+    }
+    .acc-panel.collapsed .acc-chevron {
+      transform: rotate(-90deg);
+    }
+    .acc-panel.collapsed .acc-body {
+      display: none;
+    }
+
+    select, input[type="number"] {
+      background: rgba(11, 16, 28, 0.96);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.55rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    select:focus, input[type="number"]:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.22);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #60a5fa, #a855f7);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(96, 165, 250, 0.65);
+      cursor: pointer;
+    }
+
+    .rar-eth { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.08); }
+    .rar-pri { color: #34d399; border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.08); }
+    .rar-sac { color: #60a5fa; border-color: rgba(96, 165, 250, 0.40); background: rgba(96, 165, 250, 0.10); }
+    .rar-omg { color: #f472b6; border-color: rgba(244, 114, 182, 0.42); background: rgba(244, 114, 182, 0.10); }
+    .rar-div { color: #c084fc; border-color: rgba(192, 132, 252, 0.42); background: rgba(192, 132, 252, 0.10); }
+    .rar-chs { color: #a3e635; border-color: rgba(163, 230, 53, 0.48); background: rgba(163, 230, 53, 0.10); }
+
+    .switch-track {
+      width: 36px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch-thumb {
+      width: 14px;
+      height: 14px;
+      background: #fff;
+      border-radius: 999px;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s ease;
+    }
+    input:checked + .switch-track {
+      background: linear-gradient(90deg, #f97316, #22c55e);
+    }
+    input:checked + .switch-track .switch-thumb {
+      transform: translateX(16px);
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-3">
+
+    <!-- HEADER & LIVE 21-SLOT PROGRESS BAR -->
+    <header class="glass-panel rounded-2xl px-4 py-3 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight title-gradient">Weapon Calculator</h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+          21 slots &bull; (True Base &times; Runes) &times; Attachments &bull; Multiplicative Relic &bull; 26 d&eacute;cembre 2026
+        </p>
+      </div>
+
+      <div id="slotBadge" class="glass-card rounded-xl px-4 py-2 min-w-[175px] text-center border border-amber-500/45 transition-colors">
+        <div class="text-sm font-bold">
+          Slots: <span id="slotUsed" class="text-amber-400">0</span> / 21
+        </div>
+        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mt-1.5">
+          <div id="slotBarFill" class="h-full w-0 rounded-full transition-all duration-200"
+               style="background: linear-gradient(90deg, #3b82f6, #a855f7, #f59e0b);"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TOP ACTION BAR (3 PRESETS + RESET + EXPAND/COLLAPSE) -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="applyPreset('boss')"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/90 border border-amber-500/40 text-amber-200 hover:border-amber-400 hover:bg-amber-500/15 transition">
+          Boss Kill (21/21)
+        </button>
+        <button type="button" onclick="applyPreset('allaround')"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/90 border border-blue-500/40 text-blue-200 hover:border-blue-400 hover:bg-blue-500/15 transition">
+          All-Around DPS (21/21)
+        </button>
+        <button type="button" onclick="applyPreset('bounce')"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/90 border border-emerald-500/40 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/15 transition">
+          Bounce / No GS (21/21)
+        </button>
+        <button type="button" onclick="applyPreset('reset')"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/90 border border-slate-600/40 text-slate-300 hover:border-rose-400 hover:text-rose-300 transition">
+          Reset All
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="setAllPanels(false)"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/80 border border-slate-700/60 text-slate-300 hover:text-white hover:border-blue-400 transition">
+          Expand All
+        </button>
+        <button type="button" onclick="setAllPanels(true)"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/80 border border-slate-700/60 text-slate-300 hover:text-white hover:border-blue-400 transition">
+          Collapse All
+        </button>
+      </div>
+    </div>
+
+    <!-- 1. RESULTS & RAID BOSS ESTIMATOR PANEL (Expanded by default) -->
+    <section class="acc-panel glass-panel rounded-2xl overflow-hidden" id="panel-results">
+      <button type="button" onclick="togglePanel('panel-results')"
+        class="w-full px-4 py-3 bg-slate-800/60 hover:bg-slate-800/85 flex items-center justify-between gap-2 text-left transition">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-sm sm:text-base">&#128202; Results &amp; Sustained DPS</span>
+          <span id="sum-results" class="text-xs font-semibold px-2.5 py-0.5 rounded-full text-amber-300 bg-amber-500/15 border border-amber-400/35">
+            Boss: 0/s
+          </span>
+        </div>
+        <span class="acc-chevron text-slate-400 text-xs">&#9660;</span>
+      </button>
+
+      <div class="acc-body p-3.5 sm:p-4 border-t border-slate-700/40 space-y-3">
+        <!-- Main DPS Hero Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="mobs-highlight rounded-xl p-3.5 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-blue-300/90">Avg Sustained DPS (Mobs)</div>
+              <div id="dpsMobs" class="text-2xl sm:text-3xl font-black text-white mt-1">0/s</div>
+            </div>
+            <div id="dpsMobsSub" class="text-xs text-slate-400 mt-1.5">Pure bullets w/ Crit &amp; Cores (no DoTs)</div>
+          </div>
+
+          <div class="boss-highlight rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Avg Sustained DPS (Boss)</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">PRIMARY</span>
+              </div>
+              <div id="dpsBoss" class="text-3xl sm:text-4xl font-black text-amber-400 mt-1 tracking-tight">0/s</div>
+            </div>
+            <div id="dpsBossSub" class="text-xs text-amber-200/75 mt-1.5">Pure bullets w/ Giant Slayer &amp; Cores (no DoTs)</div>
+          </div>
+
+          <div class="raid-highlight rounded-xl p-3.5 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-purple-300">Raid Kill Time Estimator</span>
+              <div class="flex gap-1">
+                <button type="button" onclick="setRaidHp(20)" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-500/20 border border-purple-400/40 text-purple-200 hover:bg-purple-500/35 transition">20 QA</button>
+                <button type="button" onclick="setRaidHp(25)" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-500/20 border border-purple-400/40 text-purple-200 hover:bg-purple-500/35 transition">25 QA</button>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <div id="raidKillTime" class="text-2xl sm:text-3xl font-black text-purple-300">0 min 0 s</div>
+              <div class="flex items-center gap-1.5">
+                <input id="raidHpQa" type="number" value="20" min="0.1" step="0.5" oninput="recalc()"
+                  class="w-16 px-2 py-1 text-xs font-bold text-right" />
+                <span class="text-[11px] font-bold text-slate-400">QA</span>
+              </div>
+            </div>
+            <div class="pt-1.5 border-t border-purple-500/25 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-[11px] font-semibold text-purple-200/90">
+                  <input type="checkbox" id="raidPhasesEnabled" checked onchange="recalc()" class="accent-purple-500 rounded" />
+                  <span>Transition Phases</span>
+                </label>
+                <div class="flex items-center gap-1 text-[11px] text-slate-300">
+                  <input id="raidPhaseCount" type="number" value="2" min="0" max="10" step="1" oninput="recalc()"
+                    class="w-10 px-1 py-0.5 text-[11px] font-bold text-center" />
+                  <span class="text-slate-400">&times;</span>
+                  <input id="raidPhaseSec" type="number" value="2" min="0" max="60" step="0.5" oninput="recalc()"
+                    class="w-11 px-1 py-0.5 text-[11px] font-bold text-center" />
+                  <span class="text-slate-400">s</span>
+                </div>
+              </div>
+              <div id="raidKillBreakdown" class="text-[10px] text-slate-400 font-medium">
+                Pure DPS: 0.0 s + 2&times;2s phases = Total: 0.0 s
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Optional DoTs Toggle -->
+        <div class="glass-card rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="toggleDots" onchange="recalc()" class="sr-only" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span class="font-semibold text-slate-300">Show Optional DoTs</span>
+              <span class="text-[10px] text-slate-500">(calibrated ~1.5% on Deagle Chaos)</span>
+            </label>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+              <span>Poison Stacks:</span>
+              <select id="poisonStacksSel" onchange="setPoisonStacks(this.value)" class="px-2 py-0.5 text-[11px] font-bold"></select>
+            </div>
+          </div>
+          <div id="dotDetails" class="hidden flex flex-wrap items-center gap-3 text-[11px]">
+            <span id="dotBonusLine" class="text-slate-400">Burn: +0/s &bull; Poison (&times;9): +0/s</span>
+            <span class="text-emerald-300 font-bold">
+              Total w/ DoTs: <span id="dpsTotalWithDots">0/s</span>
+              <span id="dotShareMini" class="text-slate-400 font-medium">(+0.0%)</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Compact Stats Grid -->
+        <div id="statsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- 2. WEAPON & RARITY PANEL -->
+    <section class="acc-panel glass-panel rounded-2xl overflow-hidden" id="panel-weapon">
+      <button type="button" onclick="togglePanel('panel-weapon')"
+        class="w-full px-4 py-3 bg-slate-800/60 hover:bg-slate-800/85 flex items-center justify-between gap-2 text-left transition">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-sm sm:text-base">1. Weapon &amp; Rarity</span>
+          <span id="sum-weapon" class="text-xs font-semibold px-2.5 py-0.5 rounded-full text-cyan-300 bg-cyan-500/12 border border-cyan-400/30">
+            SPAS-12 &bull; Chaos / Chaos
+          </span>
+        </div>
+        <span class="acc-chevron text-slate-400 text-xs">&#9660;</span>
+      </button>
+
+      <div class="acc-body p-3.5 sm:p-4 border-t border-slate-700/40 space-y-3">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="tab-spas" onclick="selectWeapon('spas')"
+            class="weapon-tab px-4 py-2 rounded-xl text-sm font-bold border transition bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-400 shadow-lg shadow-blue-500/20">
+            SPAS-12
+          </button>
+          <button type="button" id="tab-deagle" onclick="selectWeapon('deagle')"
+            class="weapon-tab px-4 py-2 rounded-xl text-sm font-bold border transition bg-slate-800/80 text-slate-300 border-slate-700 hover:border-blue-400 hover:text-white">
+            Deagle
+          </button>
+          <button type="button" id="tab-custom" onclick="selectWeapon('custom')"
+            class="weapon-tab px-4 py-2 rounded-xl text-sm font-bold border transition bg-slate-800/80 text-slate-300 border-slate-700 hover:border-blue-400 hover:text-white">
+            Custom Weapon
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="flex flex-col gap-1">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Weapon Rarity (+60% Dmg / tier)</label>
+            <select id="weaponRarity" onchange="recalc()" class="px-3 py-2 text-sm font-semibold">
+              <option value="-2">Ethereal</option>
+              <option value="-1">Primordial</option>
+              <option value="0">Sacred</option>
+              <option value="1">Omega</option>
+              <option value="2">Divine</option>
+              <option value="3" selected>Chaos</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Attachment Augment Rarity</label>
+            <select id="augRarityMode" onchange="changeAugRarityMode(this.value)" class="px-3 py-2 text-sm font-semibold">
+              <option value="-2">Ethereal</option>
+              <option value="-1">Primordial</option>
+              <option value="0">Sacred</option>
+              <option value="1">Omega</option>
+              <option value="2">Divine</option>
+              <option value="3" selected>Chaos</option>
+              <option value="custom">Custom (per slot mix)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rune Rarity Preset</label>
+            <select id="runeRarityPreset" onchange="applyRuneRarityPreset(this.value)" class="px-3 py-2 text-sm font-semibold">
+              <option value="transcendant">Transcendant</option>
+              <option value="ethereal">Ethereal</option>
+              <option value="primordial">Primordial</option>
+              <option value="sacred">Sacred</option>
+              <option value="omega">Omega</option>
+              <option value="divine">Divine</option>
+              <option value="chaos" selected>Chaos</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="customInputs" class="hidden grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-3 border-t border-slate-700/40">
+          <div class="flex flex-col gap-1"><label class="text-[10px] font-bold uppercase text-slate-400">Base Dmg / Pellet</label><input type="number" id="cDmg" value="143028" min="1" oninput="recalc()" class="px-2.5 py-1.5 text-sm" /></div>
+          <div class="flex flex-col gap-1"><label class="text-[10px] font-bold uppercase text-slate-400">Pellets</label><input type="number" id="cPellets" value="1" min="1" oninput="recalc()" class="px-2.5 py-1.5 text-sm" /></div>
+          <div class="flex flex-col gap-1"><label class="text-[10px] font-bold uppercase text-slate-400">Fire Rate (/min)</label><input type="number" id="cFr" value="420" min="1" oninput="recalc()" class="px-2.5 py-1.5 text-sm" /></div>
+          <div class="flex flex-col gap-1"><label class="text-[10px] font-bold uppercase text-slate-400">Magazine</label><input type="number" id="cMag" value="10" min="1" oninput="recalc()" class="px-2.5 py-1.5 text-sm" /></div>
+          <div class="flex flex-col gap-1"><label class="text-[10px] font-bold uppercase text-slate-400">Reload (s)</label><input type="number" id="cReload" value="1.15" min="0.05" step="0.05" oninput="recalc()" class="px-2.5 py-1.5 text-sm" /></div>
+          <div class="flex flex-col gap-1"><label class="text-[10px] font-bold uppercase text-slate-400">Base Crit (%)</label><input type="number" id="cCritC" value="5" min="0" max="100" oninput="recalc()" class="px-2.5 py-1.5 text-sm" /></div>
+          <div class="flex flex-col gap-1"><label class="text-[10px] font-bold uppercase text-slate-400">Base Crit (&times;)</label><input type="number" id="cCritD" value="1.5" min="1" step="0.1" oninput="recalc()" class="px-2.5 py-1.5 text-sm" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RUNES PANEL -->
+    <section class="acc-panel glass-panel rounded-2xl overflow-hidden" id="panel-runes">
+      <button type="button" onclick="togglePanel('panel-runes')"
+        class="w-full px-4 py-3 bg-slate-800/60 hover:bg-slate-800/85 flex items-center justify-between gap-2 text-left transition">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-sm sm:text-base">2. Runes (up to Chaos)</span>
+          <span id="sum-runes" class="text-xs font-semibold px-2.5 py-0.5 rounded-full text-cyan-300 bg-cyan-500/12 border border-cyan-400/30">
+            2&times; Dmg (+444%) &bull; 1&times; FR (+176%)
+          </span>
+        </div>
+        <span class="acc-chevron text-slate-400 text-xs">&#9660;</span>
+      </button>
+
+      <div class="acc-body p-3.5 sm:p-4 border-t border-slate-700/40">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="glass-card rounded-xl p-3 border border-amber-500/30 space-y-2.5">
+            <div class="flex items-center justify-between font-bold text-sm">
+              <span>&#9876;&#65039; Damage Runes</span>
+              <span id="runeDmgPreview" class="text-amber-400">+444%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 items-end">
+              <div class="flex flex-col gap-1.5">
+                <label class="text-[11px] font-bold uppercase text-slate-400">Count: <span id="rdCntLbl" class="text-white">2</span></label>
+                <input type="range" id="runeDmgCount" min="0" max="3" step="1" value="2" oninput="recalc()" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-bold uppercase text-slate-400">Rarity</label>
+                <select id="runeDmgRar" onchange="recalc()" class="px-2.5 py-1.5 text-sm font-semibold">
+                  <option value="150">Transcendant (150%)</option>
+                  <option value="162">Ethereal (162%)</option>
+                  <option value="174">Primordial (174%)</option>
+                  <option value="186">Sacred (186%)</option>
+                  <option value="198">Omega (198%)</option>
+                  <option value="210">Divine (210%)</option>
+                  <option value="222" selected>Chaos (222%)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-xl p-3 border border-amber-500/30 space-y-2.5">
+            <div class="flex items-center justify-between font-bold text-sm">
+              <span>&#9889; Fire Rate Runes</span>
+              <span id="runeFrPreview" class="text-amber-400">+176%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 items-end">
+              <div class="flex flex-col gap-1.5">
+                <label class="text-[11px] font-bold uppercase text-slate-400">Count: <span id="rfCntLbl" class="text-white">1</span></label>
+                <input type="range" id="runeFrCount" min="0" max="3" step="1" value="1" oninput="recalc()" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-bold uppercase text-slate-400">Rarity</label>
+                <select id="runeFrRar" onchange="recalc()" class="px-2.5 py-1.5 text-sm font-semibold">
+                  <option value="119">Transcendant (119%)</option>
+                  <option value="129">Ethereal (129%)</option>
+                  <option value="138.5">Primordial (138.5%)</option>
+                  <option value="148">Sacred (148%)</option>
+                  <option value="157">Omega (157%)</option>
+                  <option value="166">Divine (166%)</option>
+                  <option value="176" selected>Chaos (176%)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ATTACHMENT AUGMENTS PANEL -->
+    <section class="acc-panel glass-panel rounded-2xl overflow-hidden" id="panel-augs">
+      <button type="button" onclick="togglePanel('panel-augs')"
+        class="w-full px-4 py-3 bg-slate-800/60 hover:bg-slate-800/85 flex items-center justify-between gap-2 text-left transition">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-sm sm:text-base">3. Attachment Augments (Max 21 Slots)</span>
+          <span id="sum-augs" class="text-xs font-semibold px-2.5 py-0.5 rounded-full text-cyan-300 bg-cyan-500/12 border border-cyan-400/30">
+            0 / 21 used
+          </span>
+        </div>
+        <span class="acc-chevron text-slate-400 text-xs">&#9660;</span>
+      </button>
+
+      <div class="acc-body p-3.5 sm:p-4 border-t border-slate-700/40 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span id="augModeHint">Mode: <b class="text-lime-300">Chaos</b> &mdash; change in Weapon &amp; Rarity or switch to Custom per-slot mix.</span>
+          <button type="button" onclick="quickSwitchCustomMode()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 border border-slate-600/60 text-slate-200 hover:border-purple-400 hover:text-purple-300 transition">
+            Toggle Custom Mix
+          </button>
+        </div>
+        <div id="augGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 5. CORES PANEL (Dropdown Tier 0-10) -->
+    <section class="acc-panel glass-panel rounded-2xl overflow-hidden" id="panel-cores">
+      <button type="button" onclick="togglePanel('panel-cores')"
+        class="w-full px-4 py-3 bg-slate-800/60 hover:bg-slate-800/85 flex items-center justify-between gap-2 text-left transition">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-sm sm:text-base">4. Cores (Dropdown Tier 0&ndash;10)</span>
+          <span id="sum-cores" class="text-xs font-semibold px-2.5 py-0.5 rounded-full text-cyan-300 bg-cyan-500/12 border border-cyan-400/30">
+            All Off
+          </span>
+        </div>
+        <span class="acc-chevron text-slate-400 text-xs">&#9660;</span>
+      </button>
+
+      <div class="acc-body p-3.5 sm:p-4 border-t border-slate-700/40">
+        <div id="coresGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 6. RELICS PANEL (Multiplicative Fire Rate Proc & Avg DPS) -->
+    <section class="acc-panel glass-panel rounded-2xl overflow-hidden" id="panel-relics">
+      <button type="button" onclick="togglePanel('panel-relics')"
+        class="w-full px-4 py-3 bg-slate-800/60 hover:bg-slate-800/85 flex items-center justify-between gap-2 text-left transition">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-sm sm:text-base">5. Relics (Multiplicative Fire Rate Proc)</span>
+          <span id="sum-relics" class="text-xs font-semibold px-2.5 py-0.5 rounded-full text-purple-300 bg-purple-500/15 border border-purple-400/35">
+            &times;1.50 FR for 6s / 15s (avg +20.0%)
+          </span>
+        </div>
+        <span class="acc-chevron text-slate-400 text-xs">&#9660;</span>
+      </button>
+
+      <div class="acc-body p-3.5 sm:p-4 border-t border-slate-700/40 space-y-3">
+        <div class="glass-card rounded-xl p-3.5 border border-purple-500/35 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm font-bold">
+              <input type="checkbox" id="relicEnabled" checked onchange="recalc()" class="accent-purple-500 rounded" />
+              <span>&#9889; Fire Rate Relic (Multiplicative)</span>
+            </label>
+            <span id="relicUptimeBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/35">
+              Uptime: 40.0% &bull; Avg FR Mult: &times;1.20 (+20.0%)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="flex flex-col gap-1">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fire Rate Boost (%)</label>
+              <input type="number" id="relicFrBoost" value="50" min="0" max="1000" step="1" oninput="recalc()" class="px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Duration (s)</label>
+              <input type="number" id="relicDuration" value="6" min="0" max="120" step="0.5" oninput="recalc()" class="px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cooldown / Cycle (s)</label>
+              <input type="number" id="relicCooldown" value="15" min="0.5" max="300" step="0.5" oninput="recalc()" class="px-3 py-2 text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div id="relicBreakdown" class="text-xs text-slate-400">
+            Base FR: 0/min &rarr; Buffed FR: 0/min &bull; Base Boss DPS: 0/s &bull; Buffed Boss DPS: 0/s &bull; Average Boss DPS: 0/s
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const WEAPONS = {
+      spas: {
+        name: "SPAS-12",
+        baseDmg: 64007 / 4.72,
+        pellets: 8,
+        fireRate: 446 / 2.48,
+        mag: 8,
+        reload: 2.20,
+        critChance: 5,
+        critDmg: 1.5
+      },
+      deagle: {
+        name: "Deagle",
+        baseDmg: 845163 / 4.72,
+        pellets: 1,
+        fireRate: 223 / 2.48,
+        mag: 7,
+        reload: 1.40,
+        critChance: 5,
+        critDmg: 1.5
+      }
+    };
+
+    const RARITIES = [
+      { key: "-2", short: "Eth", label: "Ethereal",           cls: "rar-eth" },
+      { key: "-1", short: "Pri", label: "Primordial",         cls: "rar-pri" },
+      { key: "0",  short: "Sac", label: "Sacred",             cls: "rar-sac" },
+      { key: "1",  short: "Omg", label: "Omega",              cls: "rar-omg" },
+      { key: "2",  short: "Div", label: "Divine",  cls: "rar-div" },
+      { key: "3",  short: "Chs", label: "Chaos",   cls: "rar-chs" }
+    ];
+
+    const AUG_DEFS = [
+      { id: "damage",      name: "Damage",        icon: "⚔️", max: 8, eth: 512, pri: 576, sac: 644, omg: 716,  div: 790,  chs: 872,    note: "Flat weapon damage %" },
+      { id: "fireRate",    name: "Fire Rate",     icon: "⚡", max: 8, eth: 512, pri: 576, sac: 644, omg: 716,  div: 790,  chs: 872,    note: "Shots/min scaling %" },
+      { id: "critChance",  name: "Crit Chance",   icon: "✦",  max: 1, eth: 100, pri: 100, sac: 100, omg: 100,  div: 100,  chs: 100,    note: "1 slot = 100% Crit" },
+      { id: "critDmg",     name: "Crit Damage",   icon: "✳",  max: 8, eth: 544, pri: 612, sac: 684, omg: 761,  div: 840,  chs: 926.5,  note: "Crit multiplier %" },
+      { id: "doubleShot",  name: "Double Shot",   icon: "🔫", max: 8, eth: 256, pri: 288, sac: 322, omg: 358,  div: 395,  chs: 436,    note: "Extra shot %" },
+      { id: "bounce",      name: "Bounce",        icon: "↪️", max: 4, eth: 320, pri: 360, sac: 400, omg: 445,  div: 495,  chs: 545,    note: "Wave ricochet %" },
+      { id: "giantSlayer", name: "Giant Slayer",  icon: "💀", max: 8, eth: 584, pri: 657, sac: 734, omg: 816,  div: 900,  chs: 994.1,  note: "Boss damage %" },
+      { id: "reload",      name: "Reload Speed",  icon: "⏳", max: 4, eth: 768, pri: 864, sac: 966, omg: 1074, div: 1185, chs: 1308,   note: "Reload reduction %" },
+      { id: "magSize",     name: "Magazine Size", icon: "📦", max: 4, eth: 768, pri: 864, sac: 966, omg: 1074, div: 1185, chs: 1308,   note: "Magazine capacity %" }
+    ];
+
+    const CORES = [
+      { id: "combo",       name: "Combo",        unit: "%", cls: "",       vals: [0, 0, 0, 0, 20, 33, 47, 60, 73, 87, 100],      note: "Up to Tier 10 (100%)" },
+      { id: "closeCombat", name: "Close Combat", unit: "%", cls: "",       vals: [0, 0, 0, 48, 62, 77, 91, 105, 119, 134, 148],   note: "Up to Tier 10 (148%)" },
+      { id: "longShot",    name: "Long Shot",    unit: "%", cls: "",       vals: [0, 0, 30, 43, 55, 68, 80, 93, 106, 118, 131],   note: "Up to Tier 10 (131%)" },
+      { id: "ammoSaver",   name: "Ammo Saver",   unit: "%", cls: "",       vals: [0, 0, 0, 21, 27, 34, 40, 47, 53, 60, 66],      note: "Up to Tier 10 (66%)" },
+      { id: "poison",      name: "Poison",       unit: "%", cls: "poison", vals: [0, 0, 6, 11, 16, 21, 25, 30, 35, 39, 44],      note: "Optional DoT • Tier 10 = 44%" },
+      { id: "burn",        name: "Burn",         unit: "%", cls: "burn",   vals: [0, 80, 142, 203, 265, 327, 388, 450, 512, 573, 635], note: "Optional DoT • Tier 10 = 635%" }
+    ];
+
+    let currentWeapon = "spas";
+    let augRarityMode = "3";
+    let lastPresetRarity = "3";
+    let poisonStacks = 9;
+
+    const counts = {};
+    const customCounts = {};
+    AUG_DEFS.forEach(a => {
+      counts[a.id] = 0;
+      customCounts[a.id] = { "-2": 0, "-1": 0, "0": 0, "1": 0, "2": 0, "3": 0 };
+    });
+
+    const coreTiers = {};
+    CORES.forEach(c => coreTiers[c.id] = 0);
+
+    function togglePanel(id) {
+      document.getElementById(id).classList.toggle("collapsed");
+    }
+
+    function setAllPanels(collapse) {
+      document.querySelectorAll(".acc-panel").forEach(p => {
+        if (collapse) p.classList.add("collapsed");
+        else p.classList.remove("collapsed");
+      });
+    }
+
+    function getAugVal(aug, rarKey) {
+      const r = parseInt(rarKey, 10);
+      if (aug.id === "critChance") return 100;
+      if (r === -2) return aug.eth;
+      if (r === -1) return aug.pri;
+      if (r === 0)  return aug.sac;
+      if (r === 1)  return aug.omg;
+      if (r === 2)  return aug.div;
+      return aug.chs;
+    }
+
+    function getAugTotalCount(id) {
+      if (augRarityMode === "custom") {
+        return Object.values(customCounts[id]).reduce((a, b) => a + b, 0);
+      }
+      return counts[id];
+    }
+
+    function getTotalSlotsUsed() {
+      return AUG_DEFS.reduce((sum, a) => sum + getAugTotalCount(a.id), 0);
+    }
+
+    function getAugTotalPct(id) {
+      const aug = AUG_DEFS.find(a => a.id === id);
+      if (aug.id === "critChance") {
+        return getAugTotalCount(id) >= 1 ? 100 : 0;
+      }
+      if (augRarityMode === "custom") {
+        return RARITIES.reduce((sum, r) => sum + (customCounts[id][r.key] * getAugVal(aug, r.key)), 0);
+      }
+      return counts[id] * getAugVal(aug, augRarityMode);
+    }
+
+    function fmtPct(v) {
+      return Number.isInteger(v) ? `${v}%` : `${v.toFixed(1)}%`;
+    }
+
+    function fmt(n) {
+      if (!isFinite(n)) return "0";
+      if (n >= 1e15) return (n / 1e15).toFixed(2) + " QA";
+      if (n >= 1e12) return (n / 1e12).toFixed(2) + " T";
+      if (n >= 1e9)  return (n / 1e9).toFixed(2) + " B";
+      if (n >= 1e6)  return (n / 1e6).toFixed(2) + " M";
+      if (n >= 1e3)  return (n / 1e3).toFixed(2) + " K";
+      return Math.round(n).toLocaleString();
+    }
+
+    function fmtMinSec(sec) {
+      if (!isFinite(sec) || sec <= 0) return "—";
+      const total = Math.round(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m} min ${s} s`;
+    }
+
+    function buildPoisonStacksSelect() {
+      const sel = document.getElementById("poisonStacksSel");
+      if (!sel) return;
+      let html = "";
+      for (let i = 1; i <= 25; i++) {
+        html += `<option value="${i}" ${i === poisonStacks ? "selected" : ""}>×${i}</option>`;
+      }
+      sel.innerHTML = html;
+    }
+
+    function buildCoresGrid() {
+      document.getElementById("coresGrid").innerHTML = CORES.map(c => {
+        const borderCls = c.cls === "poison"
+          ? "border-emerald-500/40"
+          : (c.cls === "burn" ? "border-orange-500/40" : "border-slate-700/50");
+        const valColor = c.cls === "poison"
+          ? "text-emerald-400"
+          : (c.cls === "burn" ? "text-orange-400" : "text-cyan-300");
+
+        return `
+          <div class="glass-card rounded-xl p-3 border ${borderCls} flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-sm font-bold">
+              <span>${c.name}</span>
+              <span id="cval-${c.id}" class="text-xs font-extrabold ${valColor}">Off</span>
+            </div>
+            <select id="csel-${c.id}" onchange="setCore('${c.id}', this.value)" class="px-2.5 py-1.5 text-sm font-semibold">
+              <option value="0">Off</option>
+              ${[1,2,3,4,5,6,7,8,9,10].map(t => {
+                const v = c.vals[t];
+                const label = v ? (c.id === "poison" ? `${v}% / stack` : `${v}${c.unit}`) : "—";
+                return `<option value="${t}">Tier ${t} (${label})</option>`;
+              }).join("")}
+            </select>
+            <div class="text-[11px] text-slate-400">${c.note}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function buildAugGrid() {
+      const grid = document.getElementById("augGrid");
+      if (augRarityMode === "custom") {
+        grid.innerHTML = AUG_DEFS.map(a => {
+          const totalForAug = getAugTotalCount(a.id);
+          const pctForAug = getAugTotalPct(a.id);
+          const subText = a.id === "critChance"
+            ? (totalForAug >= 1 ? "Guaranteed 100% Crit" : "1 slot = 100% Crit")
+            : `Total: +${fmtPct(pctForAug)}`;
+
+          return `
+            <div class="glass-card rounded-xl p-3 border border-purple-500/30 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-blue-400/30 flex items-center justify-center text-base shrink-0">${a.icon}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm truncate">${a.name}</div>
+                    <div class="text-[11px] text-purple-300 font-semibold">${subText}</div>
+                  </div>
+                </div>
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-white shrink-0">
+                  ${totalForAug} / ${a.max}
+                </span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${RARITIES.map(r => {
+                  const cnt = customCounts[a.id][r.key];
+                  return `
+                    <div class="flex items-center justify-between rounded-lg border px-1.5 py-1 text-[10px] font-bold ${r.cls}">
+                      <span class="truncate">${r.short}</span>
+                      <div class="flex items-center gap-1">
+                        <button type="button" onclick="stepCustomAug('${a.id}','${r.key}',-1)"
+                          class="w-4 h-4 rounded bg-black/35 hover:bg-black/60 text-white flex items-center justify-center leading-none">&minus;</button>
+                        <span class="w-2.5 text-center text-white">${cnt}</span>
+                        <button type="button" onclick="stepCustomAug('${a.id}','${r.key}',1)"
+                          class="w-4 h-4 rounded bg-black/35 hover:bg-black/60 text-white flex items-center justify-center leading-none">+</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        grid.innerHTML = AUG_DEFS.map(a => {
+          const perSlot = getAugVal(a, augRarityMode);
+          const subText = a.id === "critChance" ? "1 slot = 100% Crit Chance" : `+${fmtPct(perSlot)} per slot`;
+          const val = counts[a.id];
+
+          return `
+            <div class="glass-card rounded-xl p-3 border border-slate-700/50 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-blue-400/30 flex items-center justify-center text-lg shrink-0">${a.icon}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm truncate">${a.name}</div>
+                    <div class="text-[11px] text-slate-400 truncate">${subText}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="stepAug('${a.id}', -1)"
+                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-blue-600 border border-slate-600/60 text-white font-bold flex items-center justify-center transition">&minus;</button>
+                  <div id="val-${a.id}" class="w-5 text-center font-extrabold text-sm">${val}</div>
+                  <button type="button" onclick="stepAug('${a.id}', 1)"
+                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-blue-600 border border-slate-600/60 text-white font-bold flex items-center justify-center transition">+</button>
+                </div>
+              </div>
+              <input type="range" id="rng-${a.id}" min="0" max="${a.max}" step="1" value="${val}" oninput="setAugSlider('${a.id}', this.value)" />
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function selectWeapon(w) {
+      currentWeapon = w;
+      document.querySelectorAll(".weapon-tab").forEach(btn => {
+        btn.className = "weapon-tab px-4 py-2 rounded-xl text-sm font-bold border transition bg-slate-800/80 text-slate-300 border-slate-700 hover:border-blue-400 hover:text-white";
+      });
+      document.getElementById("tab-" + w).className =
+        "weapon-tab px-4 py-2 rounded-xl text-sm font-bold border transition bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-400 shadow-lg shadow-blue-500/20";
+      document.getElementById("customInputs").classList.toggle("hidden", w !== "custom");
+      recalc();
+    }
+
+    function changeAugRarityMode(nextMode) {
+      const prevMode = augRarityMode;
+      if (prevMode === nextMode) return;
+
+      if (prevMode !== "custom" && nextMode === "custom") {
+        lastPresetRarity = prevMode;
+        AUG_DEFS.forEach(a => {
+          RARITIES.forEach(r => customCounts[a.id][r.key] = 0);
+          customCounts[a.id][prevMode] = counts[a.id];
+        });
+      } else if (prevMode === "custom" && nextMode !== "custom") {
+        AUG_DEFS.forEach(a => {
+          counts[a.id] = Math.min(a.max, Object.values(customCounts[a.id]).reduce((x, y) => x + y, 0));
+        });
+        lastPresetRarity = nextMode;
+      } else if (nextMode !== "custom") {
+        lastPresetRarity = nextMode;
+      }
+
+      augRarityMode = nextMode;
+      document.getElementById("augRarityMode").value = nextMode;
+      buildAugGrid();
+      recalc();
+    }
+
+    function quickSwitchCustomMode() {
+      const target = (augRarityMode === "custom") ? lastPresetRarity : "custom";
+      changeAugRarityMode(target);
+    }
+
+    function stepAug(id, delta) {
+      const def = AUG_DEFS.find(a => a.id === id);
+      const next = counts[id] + delta;
+      if (next < 0 || next > def.max) return;
+      if (delta > 0 && getTotalSlotsUsed() >= 21) return;
+      counts[id] = next;
+      const valEl = document.getElementById("val-" + id);
+      const rngEl = document.getElementById("rng-" + id);
+      if (valEl) valEl.textContent = next;
+      if (rngEl) rngEl.value = next;
+      recalc();
+    }
+
+    function setAugSlider(id, val) {
+      const target = parseInt(val, 10) || 0;
+      const others = getTotalSlotsUsed() - counts[id];
+      const allowed = Math.max(0, Math.min(target, 21 - others));
+      counts[id] = allowed;
+      const valEl = document.getElementById("val-" + id);
+      const rngEl = document.getElementById("rng-" + id);
+      if (valEl) valEl.textContent = allowed;
+      if (rngEl) rngEl.value = allowed;
+      recalc();
+    }
+
+    function stepCustomAug(id, rarKey, delta) {
+      const def = AUG_DEFS.find(a => a.id === id);
+      const curr = customCounts[id][rarKey];
+      if (delta < 0 && curr <= 0) return;
+      if (delta > 0) {
+        if (getAugTotalCount(id) >= def.max) return;
+        if (getTotalSlotsUsed() >= 21) return;
+      }
+      customCounts[id][rarKey] = curr + delta;
+      buildAugGrid();
+      recalc();
+    }
+
+    function applyRuneRarityPreset(tier) {
+      const dmgMap = {
+        transcendant: "150", ethereal: "162", primordial: "174",
+        sacred: "186", omega: "198", divine: "210", chaos: "222"
+      };
+      const frMap = {
+        transcendant: "119", ethereal: "129", primordial: "138.5",
+        sacred: "148", omega: "157", divine: "166", chaos: "176"
+      };
+      if (dmgMap[tier]) document.getElementById("runeDmgRar").value = dmgMap[tier];
+      if (frMap[tier]) document.getElementById("runeFrRar").value = frMap[tier];
+      recalc();
+    }
+
+    function setCore(id, val) {
+      coreTiers[id] = parseInt(val, 10) || 0;
+      const sel = document.getElementById("csel-" + id);
+      if (sel) sel.value = coreTiers[id];
+      recalc();
+    }
+
+    function setPoisonStacks(val) {
+      poisonStacks = Math.max(1, Math.min(25, parseInt(val, 10) || 9));
+      recalc();
+    }
+
+    function setRaidHp(qa) {
+      document.getElementById("raidHpQa").value = qa;
+      recalc();
+    }
+
+    function applyPreset(name) {
+      AUG_DEFS.forEach(a => {
+        counts[a.id] = 0;
+        RARITIES.forEach(r => customCounts[a.id][r.key] = 0);
+      });
+      CORES.forEach(c => {
+        coreTiers[c.id] = 0;
+        const sel = document.getElementById("csel-" + c.id);
+        if (sel) sel.value = 0;
+      });
+
+      const targetRar = (augRarityMode === "custom") ? lastPresetRarity : augRarityMode;
+
+      const presets = {
+        boss: {
+          damage: 4, giantSlayer: 4, critDmg: 4,
+          fireRate: 3, doubleShot: 3, bounce: 0,
+          critChance: 1, reload: 1, magSize: 1
+        },
+        allaround: {
+          damage: 4, giantSlayer: 3, critDmg: 4,
+          fireRate: 3, doubleShot: 4, bounce: 0,
+          critChance: 1, reload: 1, magSize: 1
+        },
+        bounce: {
+          damage: 4, giantSlayer: 0, critDmg: 4,
+          fireRate: 4, doubleShot: 5, bounce: 1,
+          critChance: 1, reload: 1, magSize: 1
+        }
+      };
+
+      if (presets[name]) {
+        Object.entries(presets[name]).forEach(([k, v]) => {
+          counts[k] = v;
+          customCounts[k][targetRar] = v;
+        });
+
+        CORES.forEach(c => {
+          const t = (c.id === "longShot") ? 0 : 10;
+          coreTiers[c.id] = t;
+          const sel = document.getElementById("csel-" + c.id);
+          if (sel) sel.value = t;
+        });
+      }
+
+      buildAugGrid();
+      recalc();
+    }
+
+    // Multiplicative relic fire rate multiplier (e.g., +50% => x1.50 on total FR)
+    function computeSustainedDps(w, wRar, runeDmgTotal, runeFrTotal, totalAugDmgPct, totalAugFrPct, finalMag, finalReload, ammoSaverPct, critChance, critDmgPct, doubleShotPct, gsPct, coreMult, relicFrMult) {
+      const dmgWithRunes    = w.baseDmg * Math.pow(1.6, wRar) * (1 + runeDmgTotal / 100);
+      const frWithRunes     = w.fireRate * (1 + runeFrTotal / 100);
+      const finalDmgPellet  = dmgWithRunes * (1 + totalAugDmgPct / 100);
+      const finalDmgPerShot = finalDmgPellet * w.pellets;
+      const finalFr         = frWithRunes * (1 + totalAugFrPct / 100) * relicFrMult;
+      const rawRps          = finalFr / 60;
+
+      const effMag          = finalMag / Math.max(0.05, 1 - ammoSaverPct / 100);
+      const fireTime        = effMag / rawRps;
+      const sustainedRps    = effMag / (fireTime + finalReload);
+
+      const critDmgMult     = w.critDmg + critDmgPct / 100;
+      const avgCritMult     = (1 - critChance / 100) * 1 + (critChance / 100) * critDmgMult;
+      const dsMult          = 1 + doubleShotPct / 100;
+      const gsMult          = 1 + gsPct / 100;
+
+      const mobHit           = finalDmgPerShot * avgCritMult * dsMult;
+      const bossHit          = mobHit * gsMult;
+      const sustainedDpsMobs = mobHit * sustainedRps * coreMult;
+      const sustainedDpsBoss = bossHit * sustainedRps * coreMult;
+
+      return {
+        finalDmgPellet,
+        finalDmgPerShot,
+        finalFr,
+        sustainedRps,
+        critDmgMult,
+        avgCritMult,
+        dsMult,
+        gsMult,
+        sustainedDpsMobs,
+        sustainedDpsBoss
+      };
+    }
+
+    function recalc() {
+      const used = getTotalSlotsUsed();
+      document.getElementById("slotUsed").textContent = used;
+      const badge = document.getElementById("slotBadge");
+      const usedSpan = document.getElementById("slotUsed");
+      if (used > 21) {
+        badge.classList.add("border-rose-500");
+        usedSpan.className = "text-rose-400";
+      } else {
+        badge.classList.remove("border-rose-500");
+        usedSpan.className = "text-amber-400";
+      }
+      document.getElementById("slotBarFill").style.width = Math.min(100, (used / 21) * 100) + "%";
+
+      const wRarSel = document.getElementById("weaponRarity");
+      const aModeSel = document.getElementById("augRarityMode");
+      const wRar = parseInt(wRarSel.value, 10);
+      const aModeLabel = aModeSel.options[aModeSel.selectedIndex].text;
+
+      document.getElementById("augModeHint").innerHTML = (augRarityMode === "custom")
+        ? `Mode: <b class="text-purple-300">Custom (per slot mix)</b> &mdash; configure exact rarity mix per attachment (max 21 total).`
+        : `Mode: <b class="text-white">${aModeLabel}</b> &mdash; switch to Custom in Weapon &amp; Rarity to mix rarities.`;
+
+      const rdCnt = parseInt(document.getElementById("runeDmgCount").value, 10) || 0;
+      const rfCnt = parseInt(document.getElementById("runeFrCount").value, 10) || 0;
+      document.getElementById("rdCntLbl").textContent = rdCnt;
+      document.getElementById("rfCntLbl").textContent = rfCnt;
+
+      const runeDmgTotal = rdCnt * (parseFloat(document.getElementById("runeDmgRar").value) || 0);
+      const runeFrTotal  = rfCnt * (parseFloat(document.getElementById("runeFrRar").value) || 0);
+      document.getElementById("runeDmgPreview").textContent = `+${fmtPct(runeDmgTotal)}`;
+      document.getElementById("runeFrPreview").textContent  = `+${fmtPct(runeFrTotal)}`;
+
+      let w;
+      if (currentWeapon === "custom") {
+        w = {
+          name: "Custom",
+          baseDmg: Math.max(1, parseFloat(document.getElementById("cDmg").value) || 1),
+          pellets: Math.max(1, parseInt(document.getElementById("cPellets").value, 10) || 1),
+          fireRate: Math.max(1, parseFloat(document.getElementById("cFr").value) || 1),
+          mag: Math.max(1, parseFloat(document.getElementById("cMag").value) || 1),
+          reload: Math.max(0.05, parseFloat(document.getElementById("cReload").value) || 0.05),
+          critChance: Math.min(100, Math.max(0, parseFloat(document.getElementById("cCritC").value) || 0)),
+          critDmg: Math.max(1, parseFloat(document.getElementById("cCritD").value) || 1)
+        };
+      } else {
+        w = WEAPONS[currentWeapon];
+      }
+
+      document.getElementById("sum-weapon").textContent =
+        `${w.name} • ${wRarSel.options[wRarSel.selectedIndex].text} / ${augRarityMode === "custom" ? "Custom Mix" : aModeLabel}`;
+      document.getElementById("sum-runes").textContent = `${rdCnt}× Dmg (+${fmtPct(runeDmgTotal)}) • ${rfCnt}× FR (+${fmtPct(runeFrTotal)})`;
+      document.getElementById("sum-augs").textContent  = `${used} / 21 used`;
+
+      const activeCores = CORES.filter(c => coreTiers[c.id] > 0).map(c => `${c.name} T${coreTiers[c.id]}`);
+      document.getElementById("sum-cores").textContent = activeCores.length
+        ? `${activeCores.length} active (${activeCores.slice(0, 2).join(", ")}${activeCores.length > 2 ? "…" : ""})`
+        : "All Off";
+
+      const totalAugDmgPct = getAugTotalPct("damage");
+      const totalAugFrPct  = getAugTotalPct("fireRate");
+      const critChance     = getAugTotalCount("critChance") >= 1 ? 100 : w.critChance;
+      const critDmgPct     = getAugTotalPct("critDmg");
+      const doubleShotPct  = getAugTotalPct("doubleShot");
+      const gsPct          = getAugTotalPct("giantSlayer");
+      const bouncePct      = getAugTotalPct("bounce");
+      const relPct         = getAugTotalPct("reload");
+      const magPct         = getAugTotalPct("magSize");
+
+      CORES.forEach(c => {
+        const t = coreTiers[c.id];
+        const v = c.vals[t];
+        const el = document.getElementById("cval-" + c.id);
+        if (!el) return;
+        if (t === 0) el.textContent = "Off";
+        else if (!v) el.textContent = `T${t} (—)`;
+        else if (c.id === "poison") el.textContent = `T${t}: ${v}% ×${poisonStacks}`;
+        else el.textContent = `T${t}: +${v}${c.unit}`;
+      });
+
+      const comboPct       = CORES.find(c => c.id === "combo").vals[coreTiers.combo];
+      const closeCombatPct = CORES.find(c => c.id === "closeCombat").vals[coreTiers.closeCombat];
+      const longShotPct    = CORES.find(c => c.id === "longShot").vals[coreTiers.longShot];
+      const ammoSaverPct   = CORES.find(c => c.id === "ammoSaver").vals[coreTiers.ammoSaver];
+      const poisonPct      = CORES.find(c => c.id === "poison").vals[coreTiers.poison];
+      const burnPct        = CORES.find(c => c.id === "burn").vals[coreTiers.burn];
+      const coreMult       = 1 + (comboPct + closeCombatPct + longShotPct) / 100;
+
+      const finalMag       = w.mag * (1 + magPct / 100);
+      const finalReload    = w.reload / (1 + relPct / 100);
+
+      const relicEnabled   = document.getElementById("relicEnabled").checked;
+      const relicFrBoost   = Math.max(0, parseFloat(document.getElementById("relicFrBoost").value) || 0);
+      const relicDuration  = Math.max(0, parseFloat(document.getElementById("relicDuration").value) || 0);
+      const relicCooldown  = Math.max(0.5, parseFloat(document.getElementById("relicCooldown").value) || 15);
+      const uptime         = relicEnabled ? Math.min(1, relicDuration / relicCooldown) : 0;
+      const relicFrMult    = relicEnabled ? (1 + relicFrBoost / 100) : 1;
+      const avgRelicBoost  = relicFrBoost * uptime;
+      const avgFrMult      = 1 + avgRelicBoost / 100;
+
+      const baseRes   = computeSustainedDps(w, wRar, runeDmgTotal, runeFrTotal, totalAugDmgPct, totalAugFrPct, finalMag, finalReload, ammoSaverPct, critChance, critDmgPct, doubleShotPct, gsPct, coreMult, 1);
+      const buffedRes = computeSustainedDps(w, wRar, runeDmgTotal, runeFrTotal, totalAugDmgPct, totalAugFrPct, finalMag, finalReload, ammoSaverPct, critChance, critDmgPct, doubleShotPct, gsPct, coreMult, relicFrMult);
+
+      const avgDpsMobs = baseRes.sustainedDpsMobs * (1 - uptime) + buffedRes.sustainedDpsMobs * uptime;
+      const avgDpsBoss = baseRes.sustainedDpsBoss * (1 - uptime) + buffedRes.sustainedDpsBoss * uptime;
+      const avgFr      = baseRes.finalFr * (1 - uptime) + buffedRes.finalFr * uptime;
+      const avgRps     = baseRes.sustainedRps * (1 - uptime) + buffedRes.sustainedRps * uptime;
+
+      document.getElementById("sum-relics").textContent = relicEnabled
+        ? `×${relicFrMult.toFixed(2)} FR for ${relicDuration}s / ${relicCooldown}s (avg +${avgRelicBoost.toFixed(1)}%)`
+        : "Relic Off";
+      document.getElementById("relicUptimeBadge").textContent =
+        `Uptime: ${(uptime * 100).toFixed(1)}% • Avg FR Mult: ×${avgFrMult.toFixed(2)} (+${avgRelicBoost.toFixed(1)}%)`;
+      document.getElementById("relicBreakdown").textContent =
+        `Base FR: ${Math.round(baseRes.finalFr).toLocaleString()}/min → Buffed FR: ${Math.round(buffedRes.finalFr).toLocaleString()}/min • Base Boss DPS: ${fmt(baseRes.sustainedDpsBoss)}/s • Buffed Boss DPS: ${fmt(buffedRes.sustainedDpsBoss)}/s • Average Boss DPS: ${fmt(avgDpsBoss)}/s`;
+
+      const bossHpQa = Math.max(0.01, parseFloat(document.getElementById("raidHpQa").value) || 20);
+      const rawKillSec = avgDpsBoss > 0 ? (bossHpQa * 1e15) / avgDpsBoss : Infinity;
+
+      const phasesEnabled = document.getElementById("raidPhasesEnabled").checked;
+      const phaseCount = Math.max(0, parseInt(document.getElementById("raidPhaseCount").value, 10) || 0);
+      const phaseSec = Math.max(0, parseFloat(document.getElementById("raidPhaseSec").value) || 0);
+      const phaseDelay = phasesEnabled ? (phaseCount * phaseSec) : 0;
+      const totalKillSec = isFinite(rawKillSec) ? (rawKillSec + phaseDelay) : Infinity;
+
+      const DOT_CALIBRATION = 5.043;
+      const dotBase       = baseRes.finalDmgPerShot * baseRes.avgCritMult * baseRes.gsMult * DOT_CALIBRATION;
+      const burnDps       = (burnPct / 100) * dotBase;
+      const poisonDps     = ((poisonPct * poisonStacks) / 100) * dotBase;
+      const totalDots     = burnDps + poisonDps;
+      const totalWithDots = avgDpsBoss + totalDots;
+      const dotPctShare   = avgDpsBoss > 0 ? (totalDots / avgDpsBoss) * 100 : 0;
+
+      document.getElementById("dpsMobs").textContent      = fmt(avgDpsMobs) + "/s";
+      document.getElementById("dpsBoss").textContent      = fmt(avgDpsBoss) + "/s";
+      document.getElementById("dpsMobsSub").textContent   = relicEnabled
+        ? `Base ${fmt(baseRes.sustainedDpsMobs)}/s → Buff ${fmt(buffedRes.sustainedDpsMobs)}/s`
+        : "Pure bullets w/ Crit & Cores (no DoTs)";
+      document.getElementById("dpsBossSub").textContent   = relicEnabled
+        ? `Base ${fmt(baseRes.sustainedDpsBoss)}/s → Buff ${fmt(buffedRes.sustainedDpsBoss)}/s`
+        : "Pure bullets w/ Giant Slayer & Cores (no DoTs)";
+      document.getElementById("raidKillTime").textContent = fmtMinSec(totalKillSec);
+      document.getElementById("sum-results").textContent  = `Boss: ${fmt(avgDpsBoss)}/s • Kill: ${fmtMinSec(totalKillSec)}`;
+
+      const bdEl = document.getElementById("raidKillBreakdown");
+      if (isFinite(rawKillSec)) {
+        bdEl.textContent = phasesEnabled && phaseDelay > 0
+          ? `Pure DPS: ${rawKillSec.toFixed(1)} s + ${phaseCount}×${phaseSec}s phases = Total: ${totalKillSec.toFixed(1)} s`
+          : `Pure DPS time: ${rawKillSec.toFixed(1)} s (no phase delay)`;
+      } else {
+        bdEl.textContent = "Pure DPS time: —";
+      }
+
+      const showDots = document.getElementById("toggleDots").checked;
+      document.getElementById("dotDetails").classList.toggle("hidden", !showDots);
+      document.getElementById("dotBonusLine").textContent = `Burn: +${fmt(burnDps)}/s • Poison (×${poisonStacks}): +${fmt(poisonDps)}/s`;
+      document.getElementById("dpsTotalWithDots").textContent = fmt(totalWithDots) + "/s";
+      document.getElementById("dotShareMini").textContent = `(+${dotPctShare.toFixed(1)}%)`;
+
+      const effMag = finalMag / Math.max(0.05, 1 - ammoSaverPct / 100);
+      const stats = [
+        { k: "Damage (Final)", v: Math.round(baseRes.finalDmgPellet).toLocaleString() + (w.pellets > 1 ? ` ×${w.pellets}` : ""), pct: `Shot: ${fmt(baseRes.finalDmgPerShot)}` },
+        { k: "Fire Rate (Avg)", v: `${Math.round(avgFr).toLocaleString()}/min`, pct: `${avgRps.toFixed(1)}/s sust.` },
+        { k: "Magazine Size", v: `${Math.round(finalMag)}`, pct: ammoSaverPct > 0 ? `Eff. ${Math.round(effMag)}` : `+${fmtPct(magPct)}` },
+        { k: "Reload Time", v: `${finalReload.toFixed(2)} s`, pct: `+${fmtPct(relPct)} speed` },
+        { k: "Crit Chance", v: `${critChance}%`, pct: critChance >= 100 ? "Guaranteed" : "Base" },
+        { k: "Crit Damage", v: `×${baseRes.critDmgMult.toFixed(2)}`, pct: `+${fmtPct(critDmgPct)}` },
+        { k: "Double Shot", v: `${fmtPct(doubleShotPct)}`, pct: `×${baseRes.dsMult.toFixed(2)} shots` },
+        { k: "Giant Slayer", v: `+${fmtPct(gsPct)}`, pct: `×${baseRes.gsMult.toFixed(2)} vs Boss` },
+        { k: "Bounce", v: `${fmtPct(bouncePct)}`, pct: bouncePct >= 100 ? "Multi-jump" : "Waves" }
+      ];
+
+      document.getElementById("statsGrid").innerHTML = stats.map(s => `
+        <div class="glass-card rounded-xl px-2.5 py-2 border border-slate-700/40">
+          <div class="text-[10px] font-bold uppercase text-slate-400 truncate">${s.k}</div>
+          <div class="text-sm font-extrabold text-white mt-0.5 truncate">${s.v}</div>
+          <div class="text-[10px] font-semibold text-cyan-400 truncate">${s.pct}</div>
+        </div>
+      `).join("");
+    }
+   
+    buildPoisonStacksSelect();
+    buildCoresGrid();
+    applyPreset("boss");
+  </script>
+</body>
+</html>
